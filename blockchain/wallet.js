@@ -1,19 +1,19 @@
 /**
  * blockchain/wallet.js
- * Cüzdan bağlantı modülü - MetaMask ve EVM uyumlu cüzdanlar
+ * Wallet connection module - MetaMask and EVM compatible wallets
  *
- * Güvenlik notları:
- * - Özel anahtarlar asla okunmaz veya saklanmaz
- * - Kullanıcı onayı olmadan işlem imzalanmaz
- * - Adres sadece kesilmiş (truncated) formatta gösterilir
+ * Security notes:
+ * - Private keys are never read or stored
+ * - No transaction is signed without user consent
+ * - Address is only shown in truncated format
  */
 
 const CHARS_SHORT = 6;
 
 /**
- * Ethereum adresini kısa formata çevirir
- * @param {string} address - Tam adres
- * @returns {string} 0x1234...5678 formatı
+ * Shorten an Ethereum address
+ * @param {string} address - Full address
+ * @returns {string} 0x1234...5678 format
  */
 function truncateAddress(address) {
   if (!address || typeof address !== 'string') return '';
@@ -23,7 +23,7 @@ function truncateAddress(address) {
 }
 
 /**
- * MetaMask/EVM provider var mı kontrol eder
+ * Check if MetaMask/EVM provider exists
  * @returns {boolean}
  */
 function hasProvider() {
@@ -31,13 +31,13 @@ function hasProvider() {
 }
 
 /**
- * Cüzdana bağlanır
+ * Connect to wallet
  * @returns {Promise<{ address: string } | { error: string }>}
  */
 async function connect() {
   if (!hasProvider()) {
     return {
-      error: 'Cüzdan bulunamadı. Lütfen MetaMask veya uyumlu bir cüzdan yükleyin.',
+      error: 'Wallet not found. Please install MetaMask or a compatible wallet.',
     };
   }
 
@@ -47,30 +47,30 @@ async function connect() {
     });
 
     if (!accounts || accounts.length === 0) {
-      return { error: 'Bağlantı reddedildi.' };
+      return { error: 'Connection was rejected.' };
     }
 
     const address = accounts[0];
     if (!isValidAddress(address)) {
-      return { error: 'Geçersiz adres döndü.' };
+      return { error: 'An invalid address was returned.' };
     }
 
     return { address };
   } catch (err) {
     if (err.code === 4001) {
-      return { error: 'Bağlantı kullanıcı tarafından reddedildi.' };
+      return { error: 'Connection was rejected by the user.' };
     }
     if (err.code === -32002) {
-      return { error: 'Bağlantı bekleniyor. Lütfen cüzdanınızı kontrol edin.' };
+      return { error: 'Connection request pending. Please check your wallet.' };
     }
     return {
-      error: err.message || 'Bağlantı sırasında bir hata oluştu.',
+      error: err.message || 'An error occurred while connecting.',
     };
   }
 }
 
 /**
- * Geçerli Ethereum adresi formatı kontrolü
+ * Validate Ethereum address format
  * @param {string} address
  * @returns {boolean}
  */
@@ -80,7 +80,7 @@ function isValidAddress(address) {
 }
 
 /**
- * Mevcut zincir ID'sini döndürür
+ * Get current chain ID
  * @returns {Promise<string | null>}
  */
 async function getChainId() {
@@ -94,7 +94,7 @@ async function getChainId() {
 }
 
 /**
- * Mevcut bağlı adresi döndürür (provider varsa)
+ * Get current connected address (if provider exists)
  * @returns {Promise<string | null>}
  */
 async function getAddress() {
@@ -111,7 +111,7 @@ async function getAddress() {
 }
 
 /**
- * Hesap değişikliği dinleyicisi
+ * Account change listener
  * @param {(address: string | null) => void} callback
  * @returns {() => void} Cleanup fonksiyonu
  */
@@ -131,7 +131,7 @@ function onAccountsChanged(callback) {
 }
 
 /**
- * Ağ (chain) değişikliği dinleyicisi
+ * Network (chain) change listener
  * @param {(chainId: string) => void} callback
  * @returns {() => void} Cleanup fonksiyonu
  */

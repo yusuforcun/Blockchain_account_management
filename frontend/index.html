@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>blockchain hesap yöneticisi</title>
+  <title>blockchain account manager</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
@@ -11,26 +11,34 @@
 </head>
 <body>
   <header class="header">
-    <h1 class="title">blockchain hesap yöneticisi</h1>
-    <button type="button" id="walletConnectBtn" class="wallet-btn" aria-label="Cüzdan bağla">
-      <span class="wallet-btn__icon"></span>
-      <span class="wallet-btn__text">cüzdan bağla</span>
-    </button>
+    <h1 class="title">blockchain account manager</h1>
+    <div class="header-actions">
+      <button type="button" class="pill-btn pill-btn--ghost header-help-btn" id="howItWorksBtn">
+        how it works
+      </button>
+      <button type="button" id="walletConnectBtn" class="wallet-btn" aria-label="Connect wallet">
+        <span class="wallet-btn__icon"></span>
+        <span class="wallet-btn__text">connect wallet</span>
+      </button>
+    </div>
   </header>
 
   <main class="container">
     <section class="wallet-data" id="walletDataSection" aria-hidden="true">
       <p class="wallet-data__network" id="networkBadge"></p>
       <div class="wallet-data__assets">
-        <h2 class="wallet-data__title">Varlıklarım</h2>
+        <h2 class="wallet-data__title">
+          My assets
+          <select id="assetNetworkSelect" class="network-select"></select>
+        </h2>
         <div id="assetsContent" class="wallet-data__content">
-          <p class="wallet-data__empty">Cüzdan bağlayın</p>
+          <p class="wallet-data__empty">Connect your wallet</p>
         </div>
       </div>
       <div class="wallet-data__transactions">
-        <h2 class="wallet-data__title">Son İşlemler</h2>
+        <h2 class="wallet-data__title">Recent transactions</h2>
         <div id="transactionsContent" class="wallet-data__content">
-          <p class="wallet-data__empty">Cüzdan bağlayın</p>
+          <p class="wallet-data__empty">Connect your wallet</p>
         </div>
       </div>
     </section>
@@ -38,62 +46,119 @@
     <section class="container__main">
     <section class="left-section">
       <div class="cloud-portfolio">
-        <div class="shares">5 hisse</div>
-        <div class="value">5.600 ₺ değer</div>
+        <div class="shares">5 shares</div>
+        <div class="value">5,600 ₺ value</div>
       </div>
 
       <div class="price-input-group">
-        <label for="price">şu fiyatta :</label>
-        <input type="text" id="price" placeholder="Örn: 4750" inputmode="numeric" autocomplete="off">
+        <label for="price">Limit order price (TRY)</label>
+        <div class="price-input-row">
+          <input type="text" id="price" placeholder="e.g. 4750" inputmode="decimal" autocomplete="off">
+          <button type="button" class="pill-btn" id="useChartPriceBtn">use chart price</button>
+        </div>
+      </div>
+
+      <div class="price-input-group">
+        <label for="amount">Amount (units)</label>
+        <div class="price-input-row">
+          <input type="text" id="amount" placeholder="e.g. 0.5" inputmode="decimal" autocomplete="off">
+          <div class="quick-percent-buttons">
+            <button type="button" class="pill-btn pill-btn--ghost" data-percent="25">%25</button>
+            <button type="button" class="pill-btn pill-btn--ghost" data-percent="50">%50</button>
+            <button type="button" class="pill-btn pill-btn--ghost" data-percent="100">%100</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="order-summary">
+        <div class="order-summary__line">
+          <span>estimated cost</span>
+          <span id="orderTotal">-</span>
+        </div>
+        <div class="order-summary__warning" id="orderError" style="display:none"></div>
       </div>
 
       <div class="buttons">
-        <button type="button" class="btn btn-buy">al</button>
-        <button type="button" class="btn btn-sell">sat</button>
+        <button type="button" class="btn btn-buy" id="buyBtn">buy</button>
+        <button type="button" class="btn btn-sell" id="sellBtn">sell</button>
       </div>
 
-      <div class="ai-yorum">
-        <div class="label">AI yorumu</div>
-        <p>Mevcut piyasa koşullarında dikkatli olmanız önerilir. Fiyat girişi yapmadan önce stop-loss seviyesi belirlemeniz faydalı olabilir.</p>
+      <div class="order-confirm" id="orderConfirm" style="display:none">
+        <div class="order-confirm__text" id="orderConfirmText"></div>
+        <div class="order-confirm__actions">
+          <button type="button" class="pill-btn pill-btn--ghost" id="orderCancelBtn">cancel</button>
+          <button type="button" class="pill-btn" id="orderConfirmBtn">confirm</button>
+        </div>
       </div>
 
-      <div class="transaction-status">işlem oluşturuldu :</div>
+      <div class="ai-row">
+        <div class="ai-card">
+          <div class="label">AI portfolio coach</div>
+          <p id="aiCoachText">Before entering price and size, it can help to start with small positions, define your stop-loss level up front, and avoid rushed decisions. This is not investment advice.</p>
+        </div>
+      </div>
+      <div class="ai-row">
+        <div class="ai-card">
+          <div class="label">AI risk score</div>
+          <p id="aiRiskText">No order info yet. As you enter limit price and amount, you will see an approximate low / medium / high risk level for your position here.</p>
+        </div>
+      </div>
     </section>
 
     <section class="right-section">
       <div class="chart-container">
         <div class="chart-header">
-          <span class="chart-axis">3800 — 4700 ₺</span>
+          <span class="chart-time">Last 1 month</span>
+          <span class="chart-asset" id="chartAssetLabel">BTC/TRY</span>
         </div>
         <div class="chart-wrapper" id="chart"></div>
-        <div class="current-price-line">
-          <span class="label">Güncel fiyat</span>
-          <span class="value">4.793,06 ₺</span>
+      </div>
+
+      <div class="live-ticker">
+        <div class="live-ticker__trend">up in the last 24h</div>
+        <div class="live-ticker__item">
+          <span class="live-ticker__label" id="liveBtcLabel">BTC/TRY</span>
+          <span class="live-ticker__value" id="liveBtcValue">-</span>
+        </div>
+        <div class="live-ticker__item" id="liveNftRow" style="display:none">
+          <span class="live-ticker__label" id="liveNftLabel">NFT</span>
+          <span class="live-ticker__value" id="liveNftValue">-</span>
         </div>
       </div>
 
-      <div class="asset-nav">
-        <button type="button" class="asset-nav-item arrows-left">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
-          altın
-        </button>
-        <span class="asset-current">bitcoin</span>
-        <button type="button" class="asset-nav-item">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
-          gümüş
-        </button>
-      </div>
-
-      <div class="market-trend">son 24 saatte yükselişte</div>
-
       <div class="ai-tahmini">
-        <div class="label">AI tahmini</div>
-        <p>Kısa vadede yükseliş eğiliminin devam etmesi bekleniyor. Son 24 saatlik hareket desteği güçlendirdi. Hedef bölge: 4.900 — 5.000 ₺ aralığı.</p>
+        <div class="label">AI market view</div>
+        <p id="aiCommentText">Analyzing the chart...</p>
+      </div>
+      <div class="ai-tahmini">
+        <div class="label">AI sentiment & news</div>
+        <p id="aiSentimentText">Soon you will see short summaries here based on on-chain activity and social sentiment. For now this box is a design placeholder.</p>
       </div>
     </section>
     </section>
   </main>
 
+  <div class="how-it-works-backdrop" id="howItWorksModal" style="display:none">
+    <div class="how-it-works-dialog" role="dialog" aria-modal="true" aria-labelledby="howItWorksTitle">
+      <div class="how-it-works-header">
+        <h2 id="howItWorksTitle">How this demo works</h2>
+        <button type="button" class="how-it-works-close" id="howItWorksCloseBtn" aria-label="Close help">
+          ✕
+        </button>
+      </div>
+      <div class="how-it-works-body">
+        <ol>
+          <li>Connect your EVM wallet (MetaMask or compatible) with the button in the top right.</li>
+          <li>Pick a network and asset to see your on-chain balance, transactions and a price chart.</li>
+          <li>Enter a limit price and amount on the left to simulate a buy/sell order. This is only a demo and does not send real trades.</li>
+          <li>The AI cards give portfolio and risk hints based on your inputs. None of this is investment advice.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.1.0/dist/lightweight-charts.standalone.production.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
